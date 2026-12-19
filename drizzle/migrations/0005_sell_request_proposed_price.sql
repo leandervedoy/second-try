@@ -1,0 +1,1 @@
+ALTER TABLE public.sell_requests ADD COLUMN proposed_price integer CHECK (proposed_price IS NULL OR proposed_price > 0);

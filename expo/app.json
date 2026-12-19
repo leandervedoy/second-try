@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Vedoy",
+    "slug": "p5c880e003a7143c48933fed4c2c61c2e",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "p5c880e003a7143c48933fed4c2c61c2e",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.p5c880e003a7143c48933fed4c2c61c2e"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Vedoy lets you pick a photo of the item you want to send in, so we can see its condition.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "android": {
+      "package": "app.p5c880e003a7143c48933fed4c2c61c2e",
+      "versionCode": 2
+    }
+  }
+}

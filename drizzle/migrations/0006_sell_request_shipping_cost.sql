@@ -1,0 +1,2 @@
+ALTER TABLE public.sell_requests ADD COLUMN shipping_cost integer CHECK (shipping_cost >= 0);
+COMMENT ON COLUMN public.sell_requests.shipping_cost IS 'What Vedoy paid to ship the item in, whole kr. Deducted from the seller''s share when the item sells.';

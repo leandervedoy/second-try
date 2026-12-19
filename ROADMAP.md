@@ -1,0 +1,29 @@
+# Roadmap
+- [x] Shop: browse, search, item page, save, reserve
+- [x] Send in an item to Vedoy, follow its status, see the share when it sells
+- [x] Accounts: sign in, sign out, delete account, privacy
+- [x] Vedoy staff tools in the app: sent-in items, reservations
+- [ ] Make the owner's account staff (waits on: owner creates an account in the app and says which email)
+- [ ] Card payments for buyers (waits on: owner deciding how buyers pay; today they reserve and Vedoy emails them)
+- [ ] Staff adding Vedoy's own stock to the shop without a send-in (not built yet)
+- [x] Shop title "Second Try" with small "by vedoy" after it
+- [x] Three condition grades (barely used / used without cracks or scratches / broken, where more damage counts more) in shop and send-in
+- [x] AI suggestion of a condition grade from photos and wear description in the send-in form (up to 3 photos)
+- [x] New logo files placed: welcome pages, shop title, sign-in, account
+- [x] Optional filters in the shop: sort, condition, price range, hide reserved
+- [x] Welcome pages (5) with Skip always visible; shown once, reopened from Account
+- [x] Send-in shows how the grade affects price and share, who pays shipping, and that the seller chooses after Vedoy's proposal
+- [x] Shipping: Vedoy pays up front and deducts it from the seller's share at sale; usual shares per grade confirmed
+- [ ] Try the staff steps signed in as staff, including proposing a price (waits on: a staff account)
+- [x] "Get started" and "Skip" on the welcome pages always open the shop
+- [x] FINN-style: saved searches, recently viewed, similar items, share an item
+- [ ] FINN-style "Fiks ferdig": pay in the app and get the item shipped home (waits on: owner, who said Dec 2026 they will set up payment later; do not start or ask again until they bring it up)
+- [x] Fits phone, tablet and PC widths (grids capped, item page in two columns on wide screens, iPad runs natively)
+- [x] Contact button (Account and item page) emailing Vedoy
+- [x] Bidding rounds: staff start one when listing an item; buyers bid on the item page; staff close it under Staff → Bidding
+- [ ] Try the staff side of bidding (start a round, sold to highest bidder) signed in as staff (waits on: a staff account)
+- [x] Photos back in this draft: the eight example items with new example photos (db/seed.sql; photos are files and are not carried to new drafts)
+- [x] Website for PC (customers): shop with search and filters, item page (save, share, reserve, bid), Send in, sign-in, Saved, Account, policies
+- [ ] Website: AI grade suggestion answered "No suggestion" with a photo in the draft; find out why, then re-test sending in an item and signing out (paused by owner)
+- [ ] Website: staff tools are phone-only for now
+- [ ] Phone Quick view cannot load the shop inside a draft (the draft preview has no backend address); works in the main project

@@ -1,0 +1,2 @@
+ALTER TABLE public.sell_requests ADD COLUMN extra_image_paths text[] NOT NULL DEFAULT '{}';
+ALTER TABLE public.sell_requests ADD CONSTRAINT sell_requests_extra_image_paths_max CHECK (cardinality(extra_image_paths) <= 2);
