@@ -56,4 +56,6 @@ Testkontoene over hører bare til den lokale butikken. Et mobilbygg konfigurert 
 
 Android kan bygges med Expo og Android Studio. iOS krever Xcode på Mac eller en signert skytjeneste. Appen er ikke sendt til noen appbutikk. Betaling og levering avtales som i originalen, uten en integrert kortbetaling.
 
+På Windows bør mobilappen bygges fra en kort mappe, for eksempel `C:\st\expo`. Bruk `npx expo prebuild -p android --no-install` fra mobilmappen etter at pakkene er installert. Prosjektet forkorter mappenavn i den automatisk genererte Android-byggingen for å unngå filstifeil. For en lokal test på nyere Android-telefoner kan du kjøre `.\gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a` fra Android-mappen. Bruk en egen signeringsnøkkel før eventuell publisering.
+
 For en separat produksjonsinstallasjon trenger serveren egne innstillinger for Supabase, en privat bildebeholder med navnet `listing-images` og en servernøkkel for automatisk bildevurdering. Testkontoene opprettes bare av den lokale testserveren.
