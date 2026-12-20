@@ -1,5 +1,4 @@
 // lovable-skill: expo-backend-api@11. A newer skill release replaces this file; extend behavior in app code.
-import { createFileRoute } from "@tanstack/react-router";
 
 // A whole number, bumped together with API_VERSION in <app>/lib/lovable-api-version.ts on an incompatible route change.
 const API_VERSION = "1";
@@ -72,19 +71,15 @@ function decide(request: Request): Decision {
   return decision;
 }
 
-export const Route = createFileRoute("/api/public/version")({
-  server: {
-    handlers: {
-      OPTIONS: async () => new Response(null, { status: 204, headers: corsHeaders }),
-      GET: async ({ request }) => {
-        const decision = decide(request);
-        return decision.allowed
-          ? Response.json({ allowed: true, updateAvailable: decision.updateAvailable }, { headers: corsHeaders })
-          : Response.json(
-              { allowed: false, minimumAppVersion: decision.minimumAppVersion, apiVersion: API_VERSION },
-              { status: 426, headers: corsHeaders },
-            );
-      },
-    },
+export const handlers = {
+  OPTIONS: async () => new Response(null, { status: 204, headers: corsHeaders }),
+  GET: async ({ request }: { request: Request }) => {
+    const decision = decide(request);
+    return decision.allowed
+      ? Response.json({ allowed: true, updateAvailable: decision.updateAvailable }, { headers: corsHeaders })
+      : Response.json(
+          { allowed: false, minimumAppVersion: decision.minimumAppVersion, apiVersion: API_VERSION },
+          { status: 426, headers: corsHeaders },
+        );
   },
-});
+};

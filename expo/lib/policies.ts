@@ -48,10 +48,11 @@ export const POLICIES: readonly Policy[] = [
     title: "Privacy",
     icon: "lock",
     sections: [
-      ["What we store", "Your email address and password (the password is stored encrypted), the items you save or reserve, and the items you send in to Vedoy with their photo and description."],
-      ["What we use it for", "To run your account, to contact you about an item you reserved or sent in, and to pay you your share when your item sells."],
-      ["Who sees it", "Only you and Vedoy staff. We don't sell your information or use it for advertising."],
-      ["Deleting your data", "You can delete your account under Account. That removes your account and saved items. Items already sent to Vedoy are kept until they are sold and paid out."],
+      ["What we store", "Vedoy uses your email address and account ID, saved items and searches, reservations, bids and items you send in, including their descriptions and photos. Your password is handled by the sign-in service. Recently viewed items are stored on your device."],
+      ["What we use it for", "We use this information to run your account, handle sales and bids, arrange delivery and contact you about payment. We do not sell your information or use it for advertising."],
+      ["Who sees it", "Vedoy staff use your details to process your requests. Supabase provides account and data storage. When you request an automatic condition suggestion, the description and selected photos are sent for AI processing through Lovable. You can grade the item yourself instead. Photos and descriptions of items listed for sale are visible to shoppers."],
+      ["Deleting your data", "In Account, select Delete account and confirm to remove your account and saved items. If you cannot sign in, email hei@vedoystudio.no from your account address to request deletion. Records for items already sent in are kept while the sale and payment are being completed."],
+      ["Questions or corrections", "Contact Vedoy at hei@vedoystudio.no for help accessing, correcting or deleting your information."],
     ],
   },
 ];

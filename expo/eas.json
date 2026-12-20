@@ -1,0 +1,11 @@
+{
+  "cli": { "appVersionSource": "local" },
+  "build": {
+    "production": {
+      "distribution": "store",
+      "environment": "production",
+      "android": { "buildType": "app-bundle" },
+      "env": { "EXPO_PUBLIC_LOVABLE_BUILD_KIND": "store" }
+    }
+  }
+}

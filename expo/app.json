@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Vedoy",
-    "slug": "p5c880e003a7143c48933fed4c2c61c2e",
+    "name": "Second Try",
+    "slug": "vedoy-second-try",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "scheme": "p5c880e003a7143c48933fed4c2c61c2e",
+    "scheme": "vedoysecondtry",
     "platforms": [
       "ios",
       "android",
@@ -15,11 +15,13 @@
     "ios": {
       "supportsTablet": true,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.p5c880e003a7143c48933fed4c2c61c2e"
+      "bundleIdentifier": "no.vedoystudio.secondtry",
+      "buildNumber": "3"
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./assets/icon.png"
     },
     "plugins": [
       "./plugins/lovable-android-min-sdk",
@@ -36,11 +38,25 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "./plugins/windows-native-paths",
+      "./plugins/unsigned-release"
     ],
     "android": {
-      "package": "app.p5c880e003a7143c48933fed4c2c61c2e",
-      "versionCode": 2
+      "package": "no.vedoystudio.secondtry",
+      "versionCode": 3,
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ]
     }
   }
 }

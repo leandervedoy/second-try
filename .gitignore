@@ -9,11 +9,6 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-ssr
-.output
-.vinxi
-.tanstack/**
-.nitro
 *.local
 .env
 .env.*
@@ -23,10 +18,6 @@ dist-ssr
 *.apk
 *.aab
 *.ipa
-
-# Wrangler / Cloudflare
-.wrangler/
-.dev.vars
 
 # Editor directories and files
 .vscode/*
@@ -38,3 +29,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Distribution and signing
+*.p12
+*.p8
+*.mobileprovision
+*.pem
+*.idsig
+*.dpapi
+.vercel/
+credentials.json

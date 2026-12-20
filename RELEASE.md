@@ -1,0 +1,58 @@
+# Second Try 1.0.0 · bygg 3
+
+Utgivelseskandidaten bruker app-ID `no.vedoystudio.secondtry` på Android og iOS. Den samme Expo-koden brukes på alle plattformer. Grenen `codex/second-try-release` er unntatt automatisk publisering i Vercel. Ingen av kommandoene nedenfor sender inn appen til en butikk.
+
+## Klargjør kundemiljøet
+
+Installer avhengighetene som beskrevet i [README](README.md). Bruk bare offentlige klientinnstillinger fra samme tjeneste som mobilappen. Legg dem lokalt i `expo/.env.local` eller i byggeplattformens miljø. Eksempelverdier står i `expo/.env.example`.
+
+| Navn | Verdi |
+| --- | --- |
+| `EXPO_PUBLIC_LOVABLE_API_URL` | HTTPS-adressen til den publiserte tjenesten med `/api/public/` |
+| `EXPO_PUBLIC_SUPABASE_URL` | Offentlig adresse til prosjektets innlogging |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Offentlig klientnøkkel med prefikset `sb_publishable_` |
+| `EXPO_PUBLIC_SITE_URL` | Valgfri bekreftet nettadresse for delte produktlenker. Bruker ellers adressen til tjenesten. |
+
+Servernøkler, private sertifikater, testbrukere og butikkdata skal aldri inn i en offentlig app. Du trenger ingen servernøkkel for å bygge klienten mot den eksisterende tjenesten.
+
+## Kontroll før utgivelse
+
+```powershell
+npm test
+npm run typecheck
+bun run gen:api --check
+npm run build
+npm start
+```
+
+Kundebygget bruker ekte kontoer og data. Test kjøp, bud, innsending, sletting og utbetaling i et eget testmiljø. Bruk bare lesetilgang for kontroll av den virkelige butikken.
+
+- Kontroller at en ansatt kommer inn, at det finnes faktiske varer for salg og at produktbildene lastes. Eksempelvarer kan ikke kjøpes.
+- Kontroller e-postbekreftelse, frakt, kontaktadresse, betalingsrutiner, personvern og returvilkår før lansering. Betaling og levering avtales via e-post.
+- Åpne `/policy/privacy`, `/account` og en produktlenke direkte. Kontroller sletting med en egen testkonto. Avklar lagringstid og opplysninger til butikkene med behandlingsansvarlig.
+- Prøv bildevurdering, bildeopplasting, reservasjon og bud fra minst to testkontoer. Prøv den signerte versjonen på fysiske telefoner.
+- Legg inn tilgjengelige nettadresser for personvern, hjelp og kontosletting, skjermbilder og eventuell testtilgang i butikkene. Bruk gjeldende produktopplysninger i `expo/store.config.json`.
+
+## Nettleser
+
+`npm run build:web` validerer klientinnstillingene og lager nettstedet i `dist/web`. Lever bare innholdet i den mappen. Direkte lenker til appen skal åpne `index.html`. Filene under `_expo/` og `assets/` skal serveres uendret.
+
+Vercel-oppsettet bygger bare Expo og bruker det eksisterende API-et. Prosjektroten er repository-roten. Klientinnstillingene må være på plass før en senere publisering. Sørg for at eventuelle gamle Next.js-overstyringer i prosjektinnstillingene er fjernet før lansering.
+
+For egen Node-drift bygger `npm run build` både appen og API-et. `npm start` leverer begge på samme adresse med `HOST` og `PORT` (standard `127.0.0.1:3000`). En egen server krever `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, riktig databaseskjema, privat lager `listing-images` og `LOVABLE_API_KEY` for bildevurdering. Pek appens API-adresse på samme tjeneste. Hold serverens miljø privat.
+
+## Android
+
+Bygg fra en kort sti på Windows, for eksempel `C:\st\expo`. Bruk JDK 17 og Android SDK. Kjør i mobilmappen med de offentlige klientinnstillingene og `EXPO_PUBLIC_LOVABLE_BUILD_KIND=store`.
+
+```powershell
+npx expo prebuild -p android --no-install
+Set-Location android
+.\gradlew.bat :app:assembleRelease :app:bundleRelease -PreactNativeArchitectures=arm64-v8a '-Pexpo.useLegacyPackaging=true' '-Pandroid.enableMinifyInReleaseBuilds=false' '-PsecondTryUnsigned=true'
+```
+
+Kommandoen lager usignerte pakker i `app/build/outputs/`. Signer APK med Android SDK-verktøyet `apksigner` og AAB med `jarsigner`. Bekreft identiteten på opplastingssertifikatet før første innsending. Ta en kryptert sikkerhetskopi av riktig nøkkel og passord utenfor prosjektet. Øk `versionCode` for hver ny utgivelse. APK-en er beregnet på ARM64-enheter med Android 8 eller nyere.
+
+## iPhone og iPad
+
+Bruk produksjonsprofilen i `expo/eas.json` eller bygg med Xcode på Mac. Legg klientinnstillingene i riktig byggemiljø og velg riktig Apple-team og signeringsprofil. Verifiser app-ID, versjon, kamerarulltilgang, personvernopplysninger og innlogging på fysisk enhet før eventuell innsending. En eksport av JavaScript alene er ingen installerbar iPhone-app.

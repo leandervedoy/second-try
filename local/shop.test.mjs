@@ -4,11 +4,11 @@ import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createShop } from "./shop.mjs";
+import { origin } from "./config.mjs";
 
 function fixture(t) {
   const folder = mkdtempSync(join(tmpdir(), "second-try-test-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
-  const origin = "http://127.0.0.1:4178";
   const shop = createShop(folder, origin);
   const call =
     (token) =>

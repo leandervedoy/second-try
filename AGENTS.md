@@ -30,8 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- The Expo phone app in `expo/` is the main product; the web app at the root is its backend and also the customer website for PC. Why: the owner asked for an iPhone and Android app, then for a website customers can use on a PC.
-- Website pages read and write through the same operations as the phone, via `src/lib/site-api.ts` in the browser (queries and handlers, never loaders); customer wording lives in `src/lib/site-copy.ts` and mirrors `expo/lib/vedoy.ts` and `expo/lib/policies.ts`, changed together. Why: one set of rules and texts for phone and website.
+- The Expo app in `expo/` is the only customer interface on iOS, Android and the web. Keep layout changes responsive in that app. The root server hosts its API and static web export.
 - The phone reads and writes data only through operations in `src/routes/api/public/`, called via `expo/lib/api.gen.ts`. Why: installed builds depend on that contract.
 - Photos live in the private `listing-images` bucket (no direct reads for shop photos; `requests/<user id>/` readable by owner and staff) and reach the phone as links signed on the server in `signPaths`, only for rows the caller could read. Why: the workspace blocks public buckets.
 - Staff rights come from `user_roles` (`admin`) checked with `has_role` on the server. Why: roles on client or profile can be forged.

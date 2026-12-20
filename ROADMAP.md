@@ -23,7 +23,5 @@
 - [x] Bidding rounds: staff start one when listing an item; buyers bid on the item page; staff close it under Staff → Bidding
 - [ ] Try the staff side of bidding (start a round, sold to highest bidder) signed in as staff (waits on: a staff account)
 - [x] Photos back in this draft: the eight example items with new example photos (db/seed.sql; photos are files and are not carried to new drafts)
-- [x] Website for PC (customers): shop with search and filters, item page (save, share, reserve, bid), Send in, sign-in, Saved, Account, policies
-- [ ] Website: AI grade suggestion answered "No suggestion" with a photo in the draft; find out why, then re-test sending in an item and signing out (paused by owner)
-- [ ] Website: staff tools are phone-only for now
-- [ ] Phone Quick view cannot load the shop inside a draft (the draft preview has no backend address); works in the main project
+- [x] Use the same Expo app on phones, tablets and desktop browsers, including staff tools.
+- [ ] Verify automatic condition suggestions in the production environment.

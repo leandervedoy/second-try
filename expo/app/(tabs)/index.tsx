@@ -44,11 +44,13 @@ export default function ShopScreen() {
   const [toText, setToText] = useState("");
   const [range, setRange] = useState<{ min?: number; max?: number }>({});
 
-  useEffect(() => {
-    if (seen !== false || welcomeOpened) return;
-    welcomeOpened = true;
-    router.push("/welcome");
-  }, [seen]);
+  useFocusEffect(
+    useCallback(() => {
+      if (seen !== false || welcomeOpened) return;
+      welcomeOpened = true;
+      router.push("/welcome");
+    }, [seen]),
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {

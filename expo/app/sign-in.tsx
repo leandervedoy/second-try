@@ -28,8 +28,8 @@ export default function SignInScreen() {
         await signIn(address, password);
         router.back();
       } else {
-        await signUp(address, password);
-        if (process.env.EXPO_PUBLIC_LOVABLE_API_URL === "http://127.0.0.1:4178") {
+        const signedIn = await signUp(address, password);
+        if (signedIn) {
           router.back();
           return;
         }

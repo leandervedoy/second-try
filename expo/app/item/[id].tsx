@@ -1,9 +1,9 @@
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import * as Linking from "expo-linking";
+import { shareListing } from "@/lib/share-listing";
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, Text, useWindowDimensions, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -53,8 +53,10 @@ export default function ItemScreen() {
   async function share() {
     if (!item) return;
     try {
-      await Share.share({ message: `${item.title}, ${kr(item.price)} at Second Try by Vedoy\n${Linking.createURL(`/item/${item.id}`)}` });
-    } catch {
+      const copied = await shareListing(item.id, `${item.title}, ${kr(item.price)} at Second Try by Vedoy`);
+      if (copied) toast.show({ message: "Link copied" });
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
       toast.show({ message: "Sharing isn't available here." });
     }
   }

@@ -1,69 +1,51 @@
 # Second Try by Vedoy
 
-Her ligger en egen kopi av mobilappen og nettbutikken fra Kringloop Tech Market. Design, språk, logo, produktbilder, kontaktadresse og salgsregler følger Lovable-prosjektet.
+Én app for iPhone, Android og nettlesere. De samme skjermene tilpasser seg mobil, nettbrett og PC. Her kan du søke i brukte produkter, lagre favoritter, reservere, by og sende inn egne varer. Ansatte behandler innsendinger, budrunder og reservasjoner under **Account**.
 
 ## Start på Windows
 
-Har du den ferdigbygde pakken **Second-Try.zip**, kan du pakke den ut og dobbeltklikke på **Start Second Try.cmd**. PC-en trenger Node.js 24.
+Pakk ut **Second-Try.zip** og dobbeltklikk på **Start Second Try.cmd**. Du trenger Node.js 24 eller nyere. Appen åpnes på [127.0.0.1:4178](http://127.0.0.1:4178/). La vinduet stå åpent mens du bruker den.
 
-Har du hentet kildekoden fra GitHub, følger du først stegene under **Utvikling** for å bygge de to visningene. Etterpå kan du bruke samme snarvei.
-
-- [Mobilappen i nettleseren](http://127.0.0.1:4178/) har Shop, Send in, Saved og Account. Første gang får du en introduksjon på fem sider. Du finner den igjen under **Account → How Vedoy works**.
-- [Nettbutikken](http://127.0.0.1:4179/) viser PC-versjonen med samme testvarer og kontoer.
-
-Testbutikken lagrer data på denne PC-en under `%LOCALAPPDATA%\SecondTry\local-shop`. Bruk testdata her. Nyregistrerte testkontoer blir aktive med en gang. Appen sender ingen bekreftelsesmail eller betaling. Kontaktknappene åpner e-postprogrammet med den opprinnelige adressen, hei@vedoystudio.no. Automatisk bildevurdering trenger en servertilkobling. Velg tilstand manuelt i den lokale kopien.
+Den lokale utgaven lagrer data på denne PC-en i `%LOCALAPPDATA%\SecondTry\local-shop`. Bruk testdata. Kontaktknappene åpner e-postprogrammet med Vedoys adresse. Velg tilstand manuelt i testbutikken. Den bruker ingen ekstern bildevurdering og sender ingen e-post eller betaling.
 
 | Lokal testkonto | E-post | Passord |
 | --- | --- | --- |
 | Kjøper og selger | buyer@example.com | second-try |
 | Ansatt | staff@example.com | second-try-staff |
 
-## Prøv en handel
+## Test en handel
 
-1. Logg inn som kjøper i nettbutikken. Velg **Send in** og send inn en testvare. Du kan legge ved opptil tre bilder.
-2. Logg inn som ansatt i mobilappen. Velg **Account → Staff: incoming and reserved items**. Godkjenn varen og sett prisen og selgerens andel på 30–80 prosent.
-3. Registrer mottak og eventuell frakt. Legg varen ut med fastpris eller en budrunde på 1–14 dager.
-4. Åpne butikken på nytt som kjøper. Reserver en fastprisvare, eller by på en vare med åpen budrunde. Etter første bud må neste bud være minst 50 kr høyere.
-5. Fullfør salget som ansatt og kontroller utbetalingen. Selgerens andel av salgsprisen avrundes til hele kroner før frakt trekkes fra.
+1. Logg inn som kjøper. Bruk **Send in** og legg ved opptil tre bilder.
+2. Åpne den samme adressen i et privat vindu og logg inn som ansatt. Velg **Account → Staff: incoming and reserved items**.
+3. Godkjenn varen, sett prisen og angi selgerens andel på 30–80 prosent. Registrer mottak og eventuell frakt.
+4. Legg varen ut til fastpris eller med en budrunde på 1–14 dager. Gå tilbake til kjøperen og reserver varen eller legg inn bud.
+5. Fullfør salget som ansatt og kontroller utbetalingen. Selgerens andel avrundes til hele kroner før frakten trekkes fra.
 
-De åtte medfølgende eksempelvarene kan lagres som favoritter. Som i originalen kan de ikke reserveres eller bys på.
+De åtte eksempelvarene kan lagres som favoritter. Bud og reservasjoner krever en vare som er lagt ut for salg.
 
-## Utvikling
+## Kjør fra kildekoden
 
-- `expo/` inneholder mobilappen, med app-ID `no.vedoystudio.secondtry` og lenkeskjema `vedoysecondtry`. Den kan installeres ved siden av originalen.
-- `src/` inneholder nettstedet og operasjonene i `src/routes/api/public/`. Databasestruktur og eksempeldata ligger i `drizzle/` og `db/`.
-- `local/` inneholder de åtte eksempelbildene, en lokal testserver og tester. Den lokale serveren lytter bare på denne PC-en og er beregnet på testing.
-- `expo/dist/` og `.output/` er de ferdige versjonene som brukes av snarveien. Bruk en kort lokal mappe utenfor OneDrive ved nybygging på Windows.
-
-Kjør fra prosjektmappen med Node.js 24 og Bun 1.5.0. Bruk de låste versjonene av pakkene.
+Bruk Node.js 24 og Bun 1.5.0. Velg en kort mappe utenfor OneDrive for Android-bygg på Windows.
 
 ```powershell
 bun install --frozen-lockfile
 Set-Location expo
 bun install --frozen-lockfile
-bun test lib/vedoy.test.ts
-npm run typecheck
 Set-Location ..
-npm run test -- --maxWorkers=1
-node --test local/shop.test.mjs
-node local/build.mjs
-node local/preview.mjs
+npm run dev
 ```
 
-## Mobilbygg og ekte data
+`npm run dev` bygger Expo for nettleseren og starter den lokale testbutikken. Etter bygging kan du også bruke `npm run preview` eller Windows-snarveien. Se [utgivelsesveiledningen](RELEASE.md) for produksjon, signering og kontroll av innstillinger.
 
-Testkontoene over hører bare til den lokale butikken. Et mobilbygg konfigurert mot den publiserte tjenesten bruker de virkelige kontoene, varene og handlingene i den tjenesten. Bruk bare appens offentlige klientinnstillinger i `expo/.env.local`. Et eksempel ligger i `expo/.env.example`. ZIP-filen inneholder ingen private nøkler, brukerdatabase eller påloggingsøkter.
+## Hvor ligger koden?
 
-Android kan bygges med Expo og Android Studio. iOS krever Xcode på Mac eller en signert skytjeneste. Appen er ikke sendt til noen appbutikk. Betaling og levering avtales som i originalen, uten en integrert kortbetaling.
+| Mappe | Innhold |
+| --- | --- |
+| `expo/app/` | Alle skjermer, navigasjon og direktelenker |
+| `expo/components/` og `expo/lib/` | Felles design, handlefunksjoner og klienten for innlogging og data |
+| `src/routes/api/public/` og `src/lib/` | Serveroperasjoner, tilgangskontroll og regler for handel |
+| `local/` | Testbutikk, eksempelbilder, oppstart og tester |
+| `scripts/` | Generering av klienten, bygging og levering av appen |
+| `db/` og `drizzle/` | Eksempelvarer og databasestruktur |
 
-På Windows bør mobilappen bygges fra en kort mappe, for eksempel `C:\st\expo`. Bruk `npx expo prebuild -p android --no-install` fra mobilmappen etter at pakkene er installert. Prosjektet forkorter mappenavn i den automatisk genererte Android-byggingen for å unngå filstifeil.
-
-For å lage en testpakke til Android-telefoner med ARM64-prosessor kjører du denne kommandoen fra Android-mappen i PowerShell.
-
-```powershell
-.\gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a '-Pexpo.useLegacyPackaging=true' '-Pandroid.enableMinifyInReleaseBuilds=false'
-```
-
-Innstillingen `expo.useLegacyPackaging` gjør at Android pakker ut bibliotekene ved installasjon. Det løste en oppstartsfeil i Android 14-emulatoren med ARM64-støtte. Appen vises som **Vedoy** på telefonen. Bruk en egen signeringsnøkkel før eventuell publisering.
-
-For en separat produksjonsinstallasjon trenger serveren egne innstillinger for Supabase, en privat bildebeholder med navnet `listing-images` og en servernøkkel for automatisk bildevurdering. Testkontoene opprettes bare av den lokale testserveren.
+Kjør `npm test`, `npm run typecheck` og `bun run gen:api --check` før levering. Oppdater klienten med `bun run gen:api` etter endringer i serverens operasjoner.

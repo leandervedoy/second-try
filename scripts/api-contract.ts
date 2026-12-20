@@ -3,6 +3,7 @@
 
 import type { ModuleNode, Plugin, ViteDevServer } from "vite";
 
+import { routePath } from "../src/lib/route-path";
 import { compile } from "json-schema-to-typescript";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
@@ -15,7 +16,6 @@ import { z } from "zod/v4";
 import type { ApiMethod, ApiOperationEntry } from "../src/lib/api-route";
 
 const ROUTES_DIR = "src/routes/api/public";
-const URL_PREFIX = "/api/public";
 const VERSION_ROUTE = `${ROUTES_DIR}/version.ts`;
 const FLOOR_FILE = "src/lib/lovable-api-floor.json";
 const WHOLE_NUMBER_FROM_1 = /^\d*[1-9]\d*$/;
@@ -95,7 +95,7 @@ async function routeFiles(dir: string, base = dir): Promise<string[]> {
   if (!existsSync(dir)) return [];
   const out: string[] = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    // TanStack ignores "-" prefixed files and folders; tests are not routes.
+    // Skip private helpers and tests.
     if (entry.name.startsWith("-")) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...(await routeFiles(full, base)));
@@ -106,17 +106,6 @@ async function routeFiles(dir: string, base = dir): Promise<string[]> {
 }
 
 // notes/$id.ts and notes.$id.ts both serve /api/public/notes/$id.
-export function routePath(file: string): string {
-  const segments = file
-    .replace(/\.tsx?$/, "")
-    .split(/[/.]/)
-    .filter(
-      (segment) => segment !== "index" && segment !== "route" && !/^\(.*\)$/.test(segment) && !segment.startsWith("_"),
-    )
-    .map((segment) => segment.replace(/_$/, ""));
-  return [URL_PREFIX, ...segments].join("/");
-}
-
 function pathParams(routePathValue: string): string[] {
   return routePathValue
     .split("/")
@@ -188,8 +177,7 @@ function previousSchemas(
 }
 
 function declaredOperations(mod: Record<string, unknown>): ApiOperationEntry[] | null {
-  const route = mod["Route"] as { options?: { server?: { handlers?: unknown } } } | undefined;
-  const handlers = route?.options?.server?.handlers;
+  const handlers = mod["handlers"];
   if (!handlers || typeof handlers !== "object") return null;
   const entries = (handlers as Record<symbol, unknown>)[API_CONTRACT];
   return Array.isArray(entries) ? (entries as ApiOperationEntry[]) : null;
@@ -264,7 +252,7 @@ export async function buildContract(
       if (/\bapiHandlers\s*\(/.test(await readFile(path.join(dir, file), "utf8"))) {
         problems.push(
           `${where}: calls apiHandlers but the loaded module exposes no operations; keep the call at ` +
-            "export const Route = createFileRoute(...)({ server: { handlers: apiHandlers(...) } })",
+            "export const handlers = apiHandlers(...)",
         );
       }
       continue;
