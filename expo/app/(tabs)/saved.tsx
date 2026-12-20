@@ -37,7 +37,7 @@ export default function SavedScreen() {
   const { session, loading: sessionLoading } = useSession();
   const signedIn = !!session;
   const [tab, setTab] = useState<"items" | "searches">("items");
-  const { data, failed, loading, reload } = useLoad(async () => (signedIn ? (await listFavorites()).listings : []), String(signedIn));
+  const { data, failed, loading, reload } = useLoad(async () => (signedIn ? (await listFavorites()).listings.filter((item) => !item.isExample) : []), String(signedIn));
   const searches = useLoad(async () => (signedIn ? (await listSavedSearches()).searches : []), String(signedIn));
 
   const hasSaved = signedIn && (data?.length ?? 0) > 0;

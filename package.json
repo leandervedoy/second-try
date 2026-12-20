@@ -12,7 +12,7 @@
     "build:api": "vite build",
     "build": "npm run build:api && npm run build:web",
     "start": "node scripts/serve.mjs",
-    "test": "vitest run && node --test local/*.test.mjs && bun test expo/lib/vedoy.test.ts",
+    "test": "vitest run && node --test local/*.test.mjs && bun test ./expo/lib/vedoy.test.ts",
     "typecheck": "tsc --noEmit && npm --prefix expo run typecheck",
     "gen:api": "bun scripts/gen-api.ts",
     "build:web": "node scripts/build-web.mjs"

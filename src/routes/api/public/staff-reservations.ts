@@ -11,7 +11,7 @@ export const handlers = apiHandlers(
     }),
     handler: async ({ supabase, userId }) => {
       await requireStaff(supabase, userId);
-      const { data, error } = await supabase.from("reservations").select("listing_id, contact_email, created_at, listings!inner(title, price, status)").eq("listings.status", "reserved").order("created_at", { ascending: false }).limit(200);
+      const { data, error } = await supabase.from("reservations").select("listing_id, contact_email, created_at, listings!inner(title, price, status)").eq("listings.is_example", false).eq("listings.status", "reserved").order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return {
         reservations: data.map((r) => ({ listingId: r.listing_id, title: r.listings.title, price: r.listings.price, contactEmail: r.contact_email, createdAt: new Date(r.created_at).toISOString() })),

@@ -11,6 +11,7 @@ export const handlers = apiHandlers(
         z.object({
           listingId: z.uuid(),
           title: z.string(),
+          isExample: z.boolean().optional(),
           startPrice: z.number(),
           endsAt: z.iso.datetime({ offset: true }),
           open: z.boolean(),
@@ -23,7 +24,7 @@ export const handlers = apiHandlers(
     }),
     handler: async ({ supabase, userId }) => {
       await requireStaff(supabase, userId);
-      const { data, error } = await supabase.from("listings").select("id, title, price, bidding_ends_at").eq("status", "available").not("bidding_ends_at", "is", null).order("bidding_ends_at").order("id").limit(200);
+      const { data, error } = await supabase.from("listings").select("id, title, price, bidding_ends_at").eq("is_example", false).eq("status", "available").not("bidding_ends_at", "is", null).order("bidding_ends_at").order("id").limit(200);
       if (error) throw error;
       const ids = data.map((l) => l.id);
       // Staff can read every bid; highest first, so the first one seen per item leads.
@@ -35,7 +36,7 @@ export const handlers = apiHandlers(
           if (!l.bidding_ends_at) return [];
           const mine = bids.filter((b) => b.listing_id === l.id);
           const top = mine[0];
-          return [{ listingId: l.id, title: l.title, startPrice: l.price, endsAt: new Date(l.bidding_ends_at).toISOString(), open: new Date(l.bidding_ends_at).getTime() > now, highestBid: top?.amount ?? null, bidCount: mine.length, leaderEmail: top?.contact_email ?? null }];
+          return [{ listingId: l.id, title: l.title, isExample: false, startPrice: l.price, endsAt: new Date(l.bidding_ends_at).toISOString(), open: new Date(l.bidding_ends_at).getTime() > now, highestBid: top?.amount ?? null, bidCount: mine.length, leaderEmail: top?.contact_email ?? null }];
         }),
       };
     },

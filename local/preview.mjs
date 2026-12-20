@@ -2,11 +2,10 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { homedir } from "node:os";
-import { serveApp, sendFile } from "../scripts/web.mjs";
+import { serveApp } from "../scripts/web.mjs";
 import { host, port, origin } from "./config.mjs";
 import { createShop, requireThat } from "./shop.mjs";
 
-const samples = join(import.meta.dirname, "samples");
 const webRoot = resolve(import.meta.dirname, "../expo/dist");
 
 const json = (res, status, content) => {
@@ -57,7 +56,6 @@ export function createPreview(data, root = webRoot) {
         return res.end(readFileSync(photo.target));
       }
       requireThat(req.method === "GET" || req.method === "HEAD", 405);
-      if (path.startsWith("/samples/")) return sendFile(res, samples, path.slice(8));
       return app(res, url);
     } catch (err) {
       if (!res.headersSent)

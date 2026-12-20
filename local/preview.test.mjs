@@ -22,7 +22,7 @@ async function preview(t) {
 
 test("phone and PC open the same app, including on a deep link", async (t) => {
   const request = await preview(t);
-  for (const path of ["/", "/account", "/staff", "/saved", "/send-in", "/item/123", "/policy/privacy"]) {
+  for (const path of ["/", "/account", "/staff", "/add-product", "/saved", "/send-in", "/item/123", "/policy/privacy"]) {
     assert.equal(await (await request(path)).text(), "Expo app");
   }
   const auth = await request("/auth", { redirect: "manual" });
@@ -32,8 +32,7 @@ test("phone and PC open the same app, including on a deep link", async (t) => {
 test("API requests and missing files do not receive the app shell", async (t) => {
   const request = await preview(t);
   const items = await (await request("/api/public/listings")).json();
-  assert.equal(items.listings.length, 8);
-  assert.equal((await request("/samples/phone.jpg")).headers.get("content-type"), "image/jpeg");
+  assert.deepEqual(items.listings, []);
   assert.equal((await request("/assets/missing.js")).status, 404);
   assert.equal((await request("/api/unknown")).status, 404);
   assert.equal((await request("/api/public/me")).status, 401);

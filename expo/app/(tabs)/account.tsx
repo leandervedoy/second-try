@@ -35,11 +35,12 @@ export default function AccountScreen() {
   const signedIn = !!session;
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const { data } = useLoad(async () => {
-    if (!signedIn) return null;
+  const { data: account } = useLoad(async () => {
+    if (!session) return null;
     const [me, mine] = await Promise.all([getMe(), listMyReservations()]);
-    return { isStaff: me.isStaff, reserved: mine.listings };
-  }, String(signedIn));
+    return { userId: session.user.id, isStaff: me.isStaff, reserved: mine.listings.filter((item) => !item.isExample) };
+  }, session?.user.id);
+  const data = account?.userId === session?.user.id ? account : null;
 
   async function remove() {
     setBusy(true);
@@ -86,7 +87,12 @@ export default function AccountScreen() {
         </View>
       ) : null}
 
-      {data?.isStaff ? <Row icon="tray" label="Staff: incoming and reserved items" onPress={() => router.push("/staff")} /> : null}
+      {data?.isStaff ? (
+        <View className="gap-stack pb-group">
+          <Button className="mx-margin" onPress={() => router.push("/add-product")}>Add product</Button>
+          <Row icon="tray" label="Staff: incoming and reserved items" onPress={() => router.push("/staff")} />
+        </View>
+      ) : null}
       <Text accessibilityRole="header" className="px-margin pb-stack font-displaysemi text-[22px] text-foreground">
         Policies
       </Text>

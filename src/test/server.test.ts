@@ -11,7 +11,7 @@ const api = (path: string, method = "GET") =>
 
 describe("Expo API", () => {
   it("matches the methods in the generated app, including product links", async () => {
-    expect(contract.operations).toHaveLength(23);
+    expect(contract.operations).toHaveLength(24);
     for (const op of contract.operations) {
       const url = op.path.replace("$id", "01000000-0000-4000-8000-000000000008");
       const response = await api(url, "OPTIONS");
@@ -34,6 +34,30 @@ describe("Expo API", () => {
       expect((await api("/api/public/listings/invalid")).status).toBe(400);
     } finally {
       vi.unstubAllEnvs();
+    }
+  });
+
+  it.each([
+    ["/api/public/listings", 200],
+    ["/api/public/listings/01000000-0000-4000-8000-000000000008", 404],
+  ] as const)("excludes old examples when reading %s", async (path, status) => {
+    vi.stubEnv("SUPABASE_URL", "https://example.invalid");
+    vi.stubEnv("SUPABASE_PUBLISHABLE_KEY", "test");
+    const requests: URL[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      requests.push(new URL(url));
+      return Response.json([]);
+    });
+    try {
+      const result = await api(path);
+      expect(result.status).toBe(status);
+      expect(requests).toHaveLength(1);
+      expect(requests[0]?.pathname).toBe("/rest/v1/listings");
+      expect(requests[0]?.searchParams.get("is_example")).toBe("eq.false");
+      if (status === 200) expect(await result.json()).toEqual({ listings: [] });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
     }
   });
 

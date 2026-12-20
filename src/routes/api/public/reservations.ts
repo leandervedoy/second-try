@@ -13,7 +13,7 @@ export const handlers = apiHandlers(
       if (mineError) throw mineError;
       const ids = mine.map((r) => r.listing_id);
       if (ids.length === 0) return { listings: [] };
-      const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).in("id", ids);
+      const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).eq("is_example", false).in("id", ids);
       if (error) throw error;
       return { listings: await listingsOut(supabase, userId, data) };
     },

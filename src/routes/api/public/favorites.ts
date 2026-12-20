@@ -13,7 +13,7 @@ export const handlers = apiHandlers(
       if (favError) throw favError;
       const ids = favs.map((f) => f.listing_id);
       if (ids.length === 0) return { listings: [] };
-      const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).in("id", ids);
+      const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).eq("is_example", false).in("id", ids);
       if (error) throw error;
       const out = await listingsOut(supabase, userId, data);
       return { listings: out.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)) };

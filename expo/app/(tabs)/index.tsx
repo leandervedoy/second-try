@@ -116,7 +116,7 @@ export default function ShopScreen() {
   }
 
   const recent = useLoad(async () => (recentIds.length > 0 ? (await listListings({ ids: [...recentIds] })).listings : []), recentIds.join(","));
-  const recentItems = [...(recent.data ?? [])].sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id));
+  const recentItems = (recent.data ?? []).filter((item) => !item.isExample).sort((a, b) => recentIds.indexOf(a.id) - recentIds.indexOf(b.id));
 
   function clearFilters() {
     setSort("newest");
@@ -130,8 +130,7 @@ export default function ShopScreen() {
     () => listListings(current),
     currentKey,
   );
-  const items = data?.listings ?? [];
-  const hasExamples = items.some((i) => i.isExample);
+  const items = data?.listings.filter((item) => !item.isExample) ?? [];
 
   const header = (
     <View className="gap-item pb-inset">
@@ -260,7 +259,6 @@ export default function ShopScreen() {
           All items
         </Text>
       ) : null}
-      {hasExamples ? <Text className="px-margin text-[13px] text-muted-foreground">Example items, shown until Vedoy adds its own.</Text> : null}
     </View>
   );
 
@@ -284,8 +282,8 @@ export default function ShopScreen() {
             )
           ) : (
             <View className="items-center gap-stack px-margin py-pause">
-              <Text className="text-center text-[17px] text-foreground">Nothing here right now.</Text>
-              <Text className="text-center text-[15px] text-muted-foreground">{filterCount > 0 ? "Try fewer filters, or another search or category." : "Try another search or category. New items arrive every week."}</Text>
+              <Text className="text-center text-[17px] text-foreground">{narrowed ? "No matching products." : "No products for sale yet."}</Text>
+              {narrowed ? <Text className="text-center text-[15px] text-muted-foreground">Try fewer filters, or another search or category.</Text> : null}
             </View>
           )
         }

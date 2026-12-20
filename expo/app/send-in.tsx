@@ -4,6 +4,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Chips } from "@/components/vedoy/Chips";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
@@ -13,24 +14,6 @@ import { readable } from "@/lib/layout";
 import { photoPickerAvailable, pickPhoto, uploadPhoto, type PickedPhoto } from "@/lib/pick-photo";
 import { cn } from "@/lib/utils";
 import { CATEGORIES, CONDITION_INFO, CONDITIONS, kr, MAX_PHOTOS, SHARE_MAX_PERCENT, SHARE_MIN_PERCENT, SHIPPING_NOTE, type Condition } from "@/lib/vedoy";
-
-function Chips<T extends string>({ options, value, onChange }: { options: readonly T[]; value: T; onChange: (v: T) => void }) {
-  return (
-    <View className="flex-row flex-wrap gap-stack">
-      {options.map((o) => (
-        <Pressable
-          key={o}
-          accessibilityRole="button"
-          accessibilityState={{ selected: o === value }}
-          onPress={() => onChange(o)}
-          className={cn("min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-4", o === value ? "bg-primary" : "bg-tint active:opacity-70")}
-        >
-          <Text className={cn("text-[15px] font-semibold", o === value ? "text-primary-foreground" : "text-tint-foreground")}>{o}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
 
 const label = "text-[15px] font-semibold text-foreground";
 

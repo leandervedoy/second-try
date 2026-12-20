@@ -2,11 +2,14 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "git": { "deploymentEnabled": { "codex/second-try-release": false } },
-  "installCommand": "cd expo && bun install --frozen-lockfile",
-  "buildCommand": "node scripts/build-web.mjs",
+  "installCommand": "bun install --frozen-lockfile && cd expo && bun install --frozen-lockfile",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist/web",
   "redirects": [{ "source": "/auth", "destination": "/sign-in", "permanent": false }],
-  "rewrites": [{ "source": "/((?!_expo/|assets/|api/|favicon.ico|robots.txt).*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/api/public/:path*", "destination": "/api?route=:path*" },
+    { "source": "/((?!_expo/|assets/|api/|favicon.ico|robots.txt).*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

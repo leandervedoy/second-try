@@ -367,10 +367,28 @@ export function setFavorite(input: SetFavoriteInput): Promise<SetFavoriteOutput>
   return api.post<SetFavoriteOutput>(`/api/public/favorites`, input);
 }
 
+export interface StaffCreateListingInput {
+  id: string;
+  title: string;
+  description: string;
+  category: "Phones" | "Laptops" | "Tablets" | "Audio" | "Cameras" | "Gaming" | "Wearables" | "Accessories";
+  condition: "Like new" | "Used" | "Damaged";
+  price: number;
+  imagePath?: string;
+  biddingDays?: number;
+}
+export interface StaffCreateListingOutput {
+  id: string;
+}
+export function staffCreateListing(input: StaffCreateListingInput): Promise<StaffCreateListingOutput> {
+  return api.post<StaffCreateListingOutput>(`/api/public/staff-listings`, input);
+}
+
 export interface StaffListAuctionsOutput {
   auctions: {
     listingId: string;
     title: string;
+    isExample?: boolean;
     startPrice: number;
     endsAt: string;
     open: boolean;

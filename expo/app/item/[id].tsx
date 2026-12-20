@@ -13,7 +13,7 @@ import { useToast, useToastClearance } from "@/components/ui/Toast";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { LoadFailed } from "@/components/vedoy/ListingCard";
 import { ListingRow } from "@/components/vedoy/ListingRow";
-import { getListing, listListings, placeBid, reserveListing, setFavorite } from "@/lib/api.gen";
+import { ApiError, getListing, listListings, placeBid, reserveListing, setFavorite } from "@/lib/api.gen";
 import { contactVedoy } from "@/lib/contact";
 import { markViewed } from "@/lib/shop-search";
 import { success, tick } from "@/lib/haptics";
@@ -40,9 +40,17 @@ export default function ItemScreen() {
   const signedIn = !!session;
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState(false);
-  const { data: item, setData, failed, reload } = useLoad(() => getListing({ id }), `${id}|${signedIn}`);
+  const { data: item, setData, failed, reload } = useLoad(async () => {
+    try {
+      const listing = await getListing({ id });
+      return listing.isExample ? null : listing;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    }
+  }, `${id}|${signedIn}`);
   const category = item?.category;
-  const similar = useLoad(async () => (category ? (await listListings({ category, exclude: id, limit: 8 })).listings : []), `${id}|${category ?? ""}`);
+  const similar = useLoad(async () => (category ? (await listListings({ category, exclude: id, limit: 8 })).listings.filter((item) => !item.isExample) : []), `${id}|${category ?? ""}`);
   // The bid confirmation makes the bottom bar taller; messages stay above it.
   useToastClearance(confirmingBid !== null ? 130 : 76);
 
@@ -80,7 +88,6 @@ export default function ItemScreen() {
   async function reserve() {
     if (!item) return;
     if (!signedIn) return router.push("/sign-in");
-    if (item.isExample) return toast.show({ message: "This is an example item, so it can't be reserved." });
     setBusy(true);
     try {
       const { reserved } = await reserveListing({ listingId: item.id });
@@ -104,7 +111,6 @@ export default function ItemScreen() {
   function askToBid() {
     if (!item || !bidding) return;
     if (!signedIn) return router.push("/sign-in");
-    if (item.isExample) return toast.show({ message: "This is an example item, so it can't be bid on." });
     const amount = Number(bidText.replace(/[^\d]/g, ""));
     if (!amount || amount < bidding.minNextBid) return toast.show({ message: `Bid at least ${kr(bidding.minNextBid)}.` });
     setConfirmingBid(amount);
@@ -131,6 +137,15 @@ export default function ItemScreen() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (item === null) {
+    return (
+      <View className="flex-1 items-center justify-center gap-item bg-background px-margin">
+        <Text className="text-[17px] text-foreground">This product is no longer available.</Text>
+        <Button onPress={() => router.replace("/")}>Back to shop</Button>
+      </View>
+    );
   }
 
   if (!item) {

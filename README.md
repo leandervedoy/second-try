@@ -13,6 +13,15 @@ Den lokale utgaven lagrer data på denne PC-en i `%LOCALAPPDATA%\SecondTry\local
 | Kjøper og selger | buyer@example.com | second-try |
 | Ansatt | staff@example.com | second-try-staff |
 
+## Legg ut butikkens egne varer
+
+1. Logg inn som admin og velg **Account → Add product**. Du finner samme knapp under **Staff**.
+2. Skriv produktnavn, velg kategori og tilstand, og legg eventuelt til et bilde og en beskrivelse.
+3. Velg **Fixed price** eller **Bidding**, oppgi pris i hele kroner og velg 1–14 dager for en budrunde.
+4. Kontroller prisen på knappen og bekreft. Varen vises i butikken med én gang. Butikkens egne varer oppretter ingen kundeinnsending eller utbetaling.
+
+Den lokale butikken starter tom. Ved oppgradering fjernes bare merkede eksempelvarer og tilhørende favoritter. Ekte varer, innsendinger og kontoer beholdes på PC-en. Testkontoene fungerer bare lokalt.
+
 ## Test en handel
 
 1. Logg inn som kjøper. Bruk **Send in** og legg ved opptil tre bilder.
@@ -20,8 +29,6 @@ Den lokale utgaven lagrer data på denne PC-en i `%LOCALAPPDATA%\SecondTry\local
 3. Godkjenn varen, sett prisen og angi selgerens andel på 30–80 prosent. Registrer mottak og eventuell frakt.
 4. Legg varen ut til fastpris eller med en budrunde på 1–14 dager. Gå tilbake til kjøperen og reserver varen eller legg inn bud.
 5. Fullfør salget som ansatt og kontroller utbetalingen. Selgerens andel avrundes til hele kroner før frakten trekkes fra.
-
-De åtte eksempelvarene kan lagres som favoritter. Bud og reservasjoner krever en vare som er lagt ut for salg.
 
 ## Kjør fra kildekoden
 
@@ -44,8 +51,8 @@ npm run dev
 | `expo/app/` | Alle skjermer, navigasjon og direktelenker |
 | `expo/components/` og `expo/lib/` | Felles design, handlefunksjoner og klienten for innlogging og data |
 | `src/routes/api/public/` og `src/lib/` | Serveroperasjoner, tilgangskontroll og regler for handel |
-| `local/` | Testbutikk, eksempelbilder, oppstart og tester |
+| `local/` | Testbutikk, oppstart og tester |
 | `scripts/` | Generering av klienten, bygging og levering av appen |
-| `db/` og `drizzle/` | Eksempelvarer og databasestruktur |
+| `db/` og `drizzle/` | Opprydding i varelisten og databasestruktur |
 
 Kjør `npm test`, `npm run typecheck` og `bun run gen:api --check` før levering. Oppdater klienten med `bun run gen:api` etter endringer i serverens operasjoner.

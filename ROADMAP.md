@@ -5,7 +5,7 @@
 - [x] Vedoy staff tools in the app: sent-in items, reservations
 - [ ] Make the owner's account staff (waits on: owner creates an account in the app and says which email)
 - [ ] Card payments for buyers (waits on: owner deciding how buyers pay; today they reserve and Vedoy emails them)
-- [ ] Staff adding Vedoy's own stock to the shop without a send-in (not built yet)
+- [x] Admins can add shop products directly under Account → Add product, including photos, fixed prices and bidding.
 - [x] Shop title "Second Try" with small "by vedoy" after it
 - [x] Three condition grades (barely used / used without cracks or scratches / broken, where more damage counts more) in shop and send-in
 - [x] AI suggestion of a condition grade from photos and wear description in the send-in form (up to 3 photos)
@@ -22,6 +22,6 @@
 - [x] Contact button (Account and item page) emailing Vedoy
 - [x] Bidding rounds: staff start one when listing an item; buyers bid on the item page; staff close it under Staff → Bidding
 - [ ] Try the staff side of bidding (start a round, sold to highest bidder) signed in as staff (waits on: a staff account)
-- [x] Photos back in this draft: the eight example items with new example photos (db/seed.sql; photos are files and are not carried to new drafts)
+- [x] Start with an empty shop, remove local samples on upgrade and exclude old samples from the catalogue.
 - [x] Use the same Expo app on phones, tablets and desktop browsers, including staff tools.
 - [ ] Verify automatic condition suggestions in the production environment.

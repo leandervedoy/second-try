@@ -3,6 +3,7 @@ import { randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { readFileSync, writeFileSync, renameSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { minNextBid, biddingState, MAX_BIDDING_DAYS } from "../src/lib/bidding.ts";
+import { CATEGORIES, CONDITIONS } from "../src/lib/catalog.ts";
 import { payoutFor, isAllowedShare } from "../src/lib/payout.ts";
 import { hasSearchTerms, MAX_SAVED_SEARCHES } from "../src/lib/saved-search.ts";
 
@@ -30,28 +31,8 @@ function account(email, password, staff = false) {
   };
 }
 function initialState() {
-  // Use the exported example rows without executing the SQL or creating users on any remote database.
-  const sql = readFileSync(new URL("../db/seed.sql", import.meta.url), "utf8");
-  const pattern =
-    /^\('([\w-]+)', '([^']+)', '([^']+)', (\d+), '(\w+)', '([^']+)', 'shop\/samples\/(\w+\.jpg)', 'available', true, (NULL|now\(\) \+ interval '5 days'), now\(\) - interval '(\d+) hours'/gm;
-  const items = [...sql.matchAll(pattern)]
-    .map(([, id, title, description, price, category, condition, pic, bid, hours]) => ({
-      id,
-      title,
-      description,
-      price: Number(price),
-      category,
-      condition,
-      image: "/samples/" + pic,
-      status: "available",
-      isExample: true,
-      createdAt: stamp(-Number(hours) * 3600000),
-      auction: bid === "NULL" ? null : round(5),
-    }))
-    .reverse();
-  requireThat(items.length === 8, 500, "Unexpected sample data");
   return {
-    items,
+    items: [],
     users: [
       account("staff@example.com", "second-try-staff", true),
       account("buyer@example.com", "second-try"),
@@ -80,7 +61,15 @@ export function createShop(folder, origin) {
     writeFileSync(file + ".new", JSON.stringify(db), { mode: 0o600 });
     renameSync(file + ".new", file);
   }
-  if (!existsSync(file)) persist();
+  function removeExamples() {
+    const ids = new Set(db.items.filter((item) => item.isExample === true).map((item) => item.id));
+    if (ids.size) {
+      db.items = db.items.filter((item) => !ids.has(item.id));
+      for (const user of db.users) user.saved = user.saved.filter((id) => !ids.has(id));
+    }
+    return ids.size;
+  }
+  if (removeExamples() || !existsSync(file)) persist();
   function sold(item) {
     item.status = "sold";
     delete item.reservation;
@@ -298,6 +287,64 @@ export function createShop(folder, origin) {
         item.status = "reserved";
         return { reserved: true };
       }
+      case "POST staff-listings": {
+        const {
+          id,
+          title,
+          description = "",
+          category,
+          condition,
+          price,
+          biddingDays,
+          imagePath,
+        } = input;
+        requireThat(
+          typeof id === "string" &&
+            /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id) &&
+            typeof title === "string" &&
+            between(title.trim().length, 2, 100) &&
+            typeof description === "string" &&
+            description.trim().length <= 1000 &&
+            CATEGORIES.includes(category) &&
+            CONDITIONS.includes(condition) &&
+            between(price, 1, 1000000) &&
+            (biddingDays === undefined || between(biddingDays, 1, MAX_BIDDING_DAYS)),
+        );
+        if (imagePath !== undefined) {
+          requireThat(
+            db.photos.some((p) => p.id === imagePath && p.owner === user.id && p.uploaded),
+          );
+        }
+        const image = imagePath ? "/photos/" + imagePath : null;
+        const existing = db.items.find((item) => item.id === id);
+        if (existing) {
+          requireThat(
+            existing.title === title.trim() &&
+              existing.price === price &&
+              existing.category === category &&
+              existing.condition === condition &&
+              existing.description === description.trim() &&
+              existing.image === image &&
+              Boolean(existing.auction) === Boolean(biddingDays),
+            409,
+          );
+          return { id };
+        }
+        db.items.unshift({
+          id,
+          title: title.trim(),
+          description: description.trim(),
+          category,
+          condition,
+          price,
+          image,
+          isExample: false,
+          status: "available",
+          createdAt: stamp(),
+          auction: biddingDays ? round(biddingDays) : null,
+        });
+        return { id };
+      }
       case "POST photo-uploads": {
         requireThat(["image/jpeg", "image/png", "image/webp"].includes(input.contentType));
         const id = randomUUID();
@@ -404,6 +451,7 @@ export function createShop(folder, origin) {
             .map((i) => ({
               listingId: i.id,
               title: i.title,
+              isExample: false,
               startPrice: i.price,
               endsAt: i.auction.endsAt,
               open: listing(i).bidding.open,
@@ -443,11 +491,8 @@ export function createShop(folder, origin) {
         }
         return { ok: true };
       }
-      case "DELETE listings": {
-        const count = db.items.length;
-        db.items = db.items.filter((i) => !i.isExample);
-        return { removed: count - db.items.length };
-      }
+      case "DELETE listings":
+        return { removed: removeExamples() };
       default:
         throw Object.assign(new Error("Unknown operation"), { status: 404 });
     }

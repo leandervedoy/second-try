@@ -28,3 +28,12 @@ test("this branch cannot auto-publish to Vercel", () => {
   assert.equal(vercel.git.deploymentEnabled["codex/second-try-release"], false);
   assert.equal(vercel.outputDirectory, "dist/web");
 });
+
+test("the release builds both the shop and the API and routes API calls before the web fallback", () => {
+  const config = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+  assert.equal(config.buildCommand, "npm run build");
+  const [api, web] = config.rewrites;
+  assert.equal(api.source, "/api/public/:path*");
+  assert.equal(api.destination, "/api?route=:path*");
+  assert.equal(web.destination, "/index.html");
+});

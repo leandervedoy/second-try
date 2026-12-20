@@ -11,7 +11,7 @@ export const handlers = apiHandlers(
     input: z.object({ id: z.uuid() }),
     output: Listing,
     handler: async ({ input, supabase, userId }) => {
-      const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).eq("id", input.id).maybeSingle();
+      const { data, error } = await supabase.from("listings").select(LISTING_COLUMNS).eq("is_example", false).eq("id", input.id).maybeSingle();
       if (error) throw error;
       if (!data) throw apiError(404, "Item not found");
       const [listing] = await listingsOut(supabase, userId, [data]);

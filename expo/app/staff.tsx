@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, RefreshControl, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -8,7 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { LoadFailed } from "@/components/vedoy/ListingCard";
 import { RequestRow } from "@/components/vedoy/RequestRow";
-import { clearExampleListings, staffListAuctions, staffListRequests, staffListReservations, staffResolveAuction, staffResolveReservation, staffUpdateRequest, type StaffUpdateRequestInput } from "@/lib/api.gen";
+import { listListings, staffListAuctions, staffListRequests, staffListReservations, staffResolveAuction, staffResolveReservation, staffUpdateRequest, type StaffUpdateRequestInput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { useLoad } from "@/lib/use-load";
 import { conditionInfo, kr, SHARE_MAX_PERCENT, SHARE_MIN_PERCENT, timeLeft, type SellRequest } from "@/lib/vedoy";
@@ -83,7 +84,15 @@ export default function StaffScreen() {
   const [tab, setTab] = useState<"incoming" | "reserved" | "bidding">("incoming");
   const { data, failed, loading, reload } = useLoad(async () => {
     const [requests, reservations, auctions] = await Promise.all([staffListRequests(), staffListReservations(), staffListAuctions()]);
-    return { requests: requests.requests, reservations: reservations.reservations, auctions: auctions.auctions };
+    // Older servers can still return sample auctions without an isExample flag.
+    const legacy = auctions.auctions.filter((auction) => auction.isExample === undefined);
+    const visible = new Set<string>();
+    for (let i = 0; i < legacy.length; i += 12) {
+      const ids = legacy.slice(i, i + 12).map((auction) => auction.listingId);
+      const { listings } = await listListings({ ids });
+      for (const item of listings) if (!item.isExample) visible.add(item.id);
+    }
+    return { requests: requests.requests, reservations: reservations.reservations, auctions: auctions.auctions.filter((auction) => auction.isExample === false || visible.has(auction.listingId)) };
   });
 
   async function resolve(listingId: string, outcome: "sold" | "released") {
@@ -104,30 +113,16 @@ export default function StaffScreen() {
     }
   }
 
-  async function clearExamples() {
-    try {
-      const { removed } = await clearExampleListings();
-      toast.show({ message: removed ? `Removed ${removed} example items` : "No example items left" });
-    } catch {
-      toast.show({ message: "That didn't go through. Try again." });
-    }
-  }
-
   const header = (
     <View className="gap-item px-margin pb-item pt-stack">
+      {data && !failed ? <Button onPress={() => router.push("/add-product")}>Add product</Button> : null}
       <SegmentedControl options={[{ label: "Sent in", value: "incoming" }, { label: "Reserved", value: "reserved" }, { label: "Bidding", value: "bidding" }]} value={tab} onChange={setTab} />
       {failed && !data ? <LoadFailed what="the staff lists" onRetry={reload} /> : null}
-    </View>
-  );
-  const footer = (
-    <View className="px-margin pt-group">
-      <Button variant="ghost" onPress={clearExamples}>Remove example shop items</Button>
     </View>
   );
   const common = {
     className: "bg-background",
     ListHeaderComponent: header,
-    ListFooterComponent: footer,
     refreshControl: <RefreshControl refreshing={loading && data !== undefined} onRefresh={reload} />,
     keyboardShouldPersistTaps: "handled" as const,
     contentContainerStyle: { ...readable, paddingBottom: insets.bottom + 32 },

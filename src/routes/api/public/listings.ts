@@ -23,7 +23,7 @@ export const handlers = apiHandlers(
     }),
     output: z.object({ listings: z.array(Listing) }),
     handler: async ({ input, supabase, userId }) => {
-      let query = supabase.from("listings").select(LISTING_COLUMNS).neq("status", "sold");
+      let query = supabase.from("listings").select(LISTING_COLUMNS).eq("is_example", false).neq("status", "sold");
       if (input.category) query = query.eq("category", input.category);
       const q = input.q?.replace(/[%_,()\\]/g, " ").trim();
       if (q) query = query.ilike("title", `%${q}%`);

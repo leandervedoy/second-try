@@ -1525,6 +1525,91 @@
       }
     },
     {
+      "name": "staffCreateListing",
+      "method": "POST",
+      "path": "/api/public/staff-listings",
+      "file": "src/routes/api/public/staff-listings.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "Phones",
+              "Laptops",
+              "Tablets",
+              "Audio",
+              "Cameras",
+              "Gaming",
+              "Wearables",
+              "Accessories"
+            ]
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "Like new",
+              "Used",
+              "Damaged"
+            ]
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "imagePath": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "biddingDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "category",
+          "condition",
+          "price"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "staffListAuctions",
       "method": "GET",
       "path": "/api/public/staff-auctions",
@@ -1547,6 +1632,9 @@
                 },
                 "title": {
                   "type": "string"
+                },
+                "isExample": {
+                  "type": "boolean"
                 },
                 "startPrice": {
                   "type": "number"
@@ -2136,17 +2224,18 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/routes/api/public/bids.ts": "sha256:1c5810c458ae48c9bb448c15795ff4bb87ac0efe40963af9c468ff62831bf565",
     "src/routes/api/public/condition-suggestions.ts": "sha256:07081ba643508a4dd3fa5ab4c93ce6b0120af26eafc4b748e30b4dd1015e64dd",
-    "src/routes/api/public/favorites.ts": "sha256:c0f0d56eea64870612c108a176e44b5dddf4abeca203af19902420c9593530d5",
-    "src/routes/api/public/listings.$id.ts": "sha256:273862bd4122b5679a237c7337df8a9760f17e802517acf6982f86c4902a17aa",
-    "src/routes/api/public/listings.ts": "sha256:9792a08ea00e3ade52f48853e12237f10bbe4c4a790d8f4e99bd63658c6a22ce",
+    "src/routes/api/public/favorites.ts": "sha256:781b111d79186114a44ff503031378f7955d2ce03e7164114c1e8a862931d71a",
+    "src/routes/api/public/listings.$id.ts": "sha256:79ef2061dd9c0af774c90fef0d77258005524fc79a3f924159aad1a375020e0d",
+    "src/routes/api/public/listings.ts": "sha256:d60584a54a2cfc19d79add4762673b8348d3370cabef6f8bca9ea4ad1ae9490e",
     "src/routes/api/public/me.ts": "sha256:eeae58b8ed8ea6eb04540544285b670dda2f9779ae8ea0bd804334fde5a8d395",
     "src/routes/api/public/photo-uploads.ts": "sha256:eef58f31a8813f816f384b0b657a986abb3ba24feb99cfdca537f5d1d787df4e",
-    "src/routes/api/public/reservations.ts": "sha256:55fe22d725df612f9c9ca196412a48779a966ad8164715810ee2b5dfb7b1b670",
+    "src/routes/api/public/reservations.ts": "sha256:23ab7fb98dc663239c2f6ae03f7bb47c3f523c03c15a73d3840f7638b3b23d7b",
     "src/routes/api/public/saved-searches.ts": "sha256:b5f04e90df295e3dbbb2863a59fdc696ad769a59cc03925c70567e0b7bf5d0e6",
     "src/routes/api/public/sell-requests.ts": "sha256:e040d6c7ccbcbf8ab59d4e811c6a53d6e95fd473a68dc25f6c1f3e0412b3c27e",
-    "src/routes/api/public/staff-auctions.ts": "sha256:54c4a0c0917951e5e775071938243b6ae532941e0e9488cd5f567ae7a6850254",
+    "src/routes/api/public/staff-auctions.ts": "sha256:d0df8998fad517d29664b0c32baf374b99a99ac72f5dcec3764e23a4d3ddeb3a",
+    "src/routes/api/public/staff-listings.ts": "sha256:d0cae4dac523dd3bd449c6f6488c16ba292eda36ece6789bd34e326dbc6ccd57",
     "src/routes/api/public/staff-requests.ts": "sha256:a36d795a580116cacbf287b72cb1ee49c4d7e6c012a29c1ce09467a3602773a0",
-    "src/routes/api/public/staff-reservations.ts": "sha256:2f599fd2cc6ec889c9188bb8a20e3f79867de71b86bd7e22e5c3bb7394143132",
+    "src/routes/api/public/staff-reservations.ts": "sha256:009416cf11f1caa3d0550317e5727b1cf537bbc15b3537fc5a059495cc8f57f5",
     "src/routes/api/public/version.ts": "sha256:1bbb8b9cd64abd2cac864002e647a474deca3d7b817f9970df0b8d45d2df0988"
   }
 }

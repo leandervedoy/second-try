@@ -27,7 +27,8 @@ npm start
 
 Kundebygget bruker ekte kontoer og data. Test kjøp, bud, innsending, sletting og utbetaling i et eget testmiljø. Bruk bare lesetilgang for kontroll av den virkelige butikken.
 
-- Kontroller at en ansatt kommer inn, at det finnes faktiske varer for salg og at produktbildene lastes. Eksempelvarer kan ikke kjøpes.
+- Kontroller at den bekreftede eierkontoen har rollen `admin` i `user_roles`. Åpne **Account → Add product** som admin i testmiljøet. Test både fastpris og budrunde med bilde. Bekreft at en vanlig kunde ser varen og blir avvist ved direkte tilgang til `/add-product` og ved oppretting gjennom API-et.
+- Eldre installasjoner kan inneholde merkede eksempelvarer fra tidligere migreringer. Etter sikkerhetskopi og kontroll av at bare eksempler er merket, kan `db/seed.sql` brukes til å fjerne dem. API-et og appen skjuler dem også før opprydding.
 - Kontroller e-postbekreftelse, frakt, kontaktadresse, betalingsrutiner, personvern og returvilkår før lansering. Betaling og levering avtales via e-post.
 - Åpne `/policy/privacy`, `/account` og en produktlenke direkte. Kontroller sletting med en egen testkonto. Avklar lagringstid og opplysninger til butikkene med behandlingsansvarlig.
 - Prøv bildevurdering, bildeopplasting, reservasjon og bud fra minst to testkontoer. Prøv den signerte versjonen på fysiske telefoner.
@@ -37,9 +38,9 @@ Kundebygget bruker ekte kontoer og data. Test kjøp, bud, innsending, sletting o
 
 `npm run build:web` validerer klientinnstillingene og lager nettstedet i `dist/web`. Lever bare innholdet i den mappen. Direkte lenker til appen skal åpne `index.html`. Filene under `_expo/` og `assets/` skal serveres uendret.
 
-Vercel-oppsettet bygger bare Expo og bruker det eksisterende API-et. Prosjektroten er repository-roten. Klientinnstillingene må være på plass før en senere publisering. Sørg for at eventuelle gamle Next.js-overstyringer i prosjektinnstillingene er fjernet før lansering.
+Vercel bygger appen og API-et fra prosjektroten. Tjenesten under `/api/public/` må inneholde `POST /api/public/staff-listings` før denne appversjonen tas i bruk. Sett `EXPO_PUBLIC_LOVABLE_API_URL` til HTTPS-adressen der dette API-et kjører. Bygg 4 bruker `https://secondtry.vedoystudio.no`. Kontroller at domenet peker på riktig tjeneste og at serverinnstillingene under er lagt inn før lansering. Fjern eventuelle gamle Next.js-overstyringer.
 
-For egen Node-drift bygger `npm run build` både appen og API-et. `npm start` leverer begge på samme adresse med `HOST` og `PORT` (standard `127.0.0.1:3000`). En egen server krever `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, riktig databaseskjema, privat lager `listing-images` og `LOVABLE_API_KEY` for bildevurdering. Pek appens API-adresse på samme tjeneste. Hold serverens miljø privat.
+For Vercel og egen Node-drift bygger `npm run build` både appen og API-et. `npm start` leverer begge på samme adresse med `HOST` og `PORT` (standard `127.0.0.1:3000`). En egen server krever `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, riktig databaseskjema, privat lager `listing-images` og `LOVABLE_API_KEY` for bildevurdering. Pek appens API-adresse på samme tjeneste. Hold serverens miljø privat.
 
 ## Android
 

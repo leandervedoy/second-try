@@ -70,6 +70,7 @@ export default function RootLayout() {
                 <Stack.Screen name="item/[id]" options={{ ...pushed, title: "" }} />
                 <Stack.Screen name="send-in" options={{ ...pushed, title: "Send in an item", presentation: "modal" }} />
                 <Stack.Screen name="sign-in" options={{ ...pushed, title: "Your account", presentation: "modal" }} />
+                <Stack.Screen name="add-product" options={{ ...pushed, title: "Add product", presentation: "modal" }} />
                 <Stack.Screen name="staff" options={{ ...pushed, title: "Staff" }} />
                 <Stack.Screen name="policy/[id]" options={{ ...pushed, title: "" }} />
                 <Stack.Screen name="welcome" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
