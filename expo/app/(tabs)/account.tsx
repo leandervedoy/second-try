@@ -112,6 +112,7 @@ export default function AccountScreen() {
       {signedIn ? <View className="h-group" /> : null}
       {signedIn ? (
         <>
+          <Row label="Change password" onPress={() => router.push("/change-password")} />
           <Row
             label="Sign out"
             onPress={() => {

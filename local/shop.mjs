@@ -82,7 +82,7 @@ export function createShop(folder, origin) {
         payoutAmount: payoutFor(item.price, submission.sharePercent, submission.shippingCost ?? 0),
       });
   }
-  function auth(path, input, user, token) {
+  function auth(path, input, user, token, method) {
     const email = String(input.email ?? "")
       .trim()
       .toLowerCase();
@@ -93,6 +93,11 @@ export function createShop(folder, origin) {
     }
     if (path === "user") {
       requireThat(user, 401);
+      if (method === "PUT") {
+        requireThat(typeof input.password === "string" && between(password.length, 12, 128));
+        user.passwordHash = scryptSync(password, user.id, 32).toString("hex");
+        db.sessions = db.sessions.filter((s) => s.id !== user.id || s.access_token === token);
+      }
       return publicUser(user);
     }
     let owner;
@@ -138,7 +143,7 @@ export function createShop(folder, origin) {
       (s) => s.access_token === token && s.expires_at > Date.now() / 1000,
     );
     const user = db.users.find((u) => u.id === current?.id);
-    if (path.startsWith("/auth/v1/")) return auth(path.slice(9), input, user, token);
+    if (path.startsWith("/auth/v1/")) return auth(path.slice(9), input, user, token, method);
     const operation = method + " " + path.replace(/^\/api\/public\//, "");
     const email = (id) => db.users.find((u) => u.id === id)?.email ?? null;
     function itemById(id) {

@@ -1,6 +1,7 @@
 import { addRoute, createRouter, findRoute } from "rou3";
 
 import type { ApiHandlers, ApiMethod } from "./lib/api-route";
+import { managedShop, usesManagedShop } from "./lib/managed-shop.server";
 import { routePath } from "./lib/route-path";
 
 type Methods = Pick<ApiHandlers, ApiMethod | "OPTIONS">;
@@ -28,5 +29,6 @@ export async function handleApi(request: Request): Promise<Response> {
       headers: { Allow: Object.keys(match.data).join(", ") },
     });
   }
+  if (usesManagedShop(request)) return managedShop(request);
   return handler({ request, params: match.params });
 }

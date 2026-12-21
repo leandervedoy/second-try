@@ -22,7 +22,7 @@ async function preview(t) {
 
 test("phone and PC open the same app, including on a deep link", async (t) => {
   const request = await preview(t);
-  for (const path of ["/", "/account", "/staff", "/add-product", "/saved", "/send-in", "/item/123", "/policy/privacy"]) {
+  for (const path of ["/", "/account", "/staff", "/add-product", "/change-password", "/saved", "/send-in", "/item/123", "/policy/privacy"]) {
     assert.equal(await (await request(path)).text(), "Expo app");
   }
   const auth = await request("/auth", { redirect: "manual" });

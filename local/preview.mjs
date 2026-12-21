@@ -37,7 +37,7 @@ export function createPreview(data, root = webRoot) {
       if (path === "/local-health") return json(res, 200, { product: "second-try-local", port: req.socket.localPort });
       if (path.startsWith("/api/public/") || path.startsWith("/auth/v1/")) {
         const input =
-          req.method === "POST"
+          req.method === "POST" || req.method === "PUT"
             ? JSON.parse((await body(req, 65536)).toString() || "{}")
             : JSON.parse(url.searchParams.get("input") || "{}");
         requireThat(input && typeof input === "object" && !Array.isArray(input));

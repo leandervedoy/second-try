@@ -1,0 +1,5 @@
+# The API manifest hashes route bytes. Keep them identical across Windows and Linux.
+src/routes/api/public/*.ts text eol=lf
+expo/lib/api-contract.json text eol=lf
+expo/lib/api.gen.ts text eol=lf
+expo/lib/lovable-api-version.ts text eol=lf

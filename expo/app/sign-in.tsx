@@ -26,7 +26,8 @@ export default function SignInScreen() {
     try {
       if (mode === "in") {
         await signIn(address, password);
-        router.back();
+        if (router.canGoBack()) router.back();
+        else router.replace("/account");
       } else {
         const signedIn = await signUp(address, password);
         if (signedIn) {

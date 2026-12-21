@@ -206,3 +206,19 @@ test("upgrading removes only marked examples and their saved references", (t) =>
   );
   assert.ok(!readFileSync(file, "utf8").includes(example.id));
 });
+
+test("password changes require a valid session and keep the same account and role", (t) => {
+  const { shop, buyer } = fixture(t);
+  const login = (password) => shop.call("POST", "/auth/v1/token", { email: "staff@example.com", password });
+  const old = login("second-try-staff");
+  const active = login("second-try-staff");
+  const change = (password, token) => shop.call("PUT", "/auth/v1/user", { password }, token);
+  assert.throws(() => change("new test password", null), { status: 401 });
+  assert.throws(() => change("short", active.access_token), { status: 400 });
+  assert.equal(change("new test password", active.access_token).id, active.user.id);
+  assert.throws(() => login("second-try-staff"), { status: 400 });
+  assert.throws(() => shop.call("GET", "/api/public/me", {}, old.access_token), { status: 401 });
+  const renewed = login("new test password");
+  assert.equal(shop.call("GET", "/api/public/me", {}, renewed.access_token).isStaff, true);
+  assert.equal(buyer("GET", "me").isStaff, false);
+});

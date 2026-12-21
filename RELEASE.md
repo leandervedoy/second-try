@@ -42,6 +42,12 @@ Vercel bygger appen og API-et fra prosjektroten. Tjenesten under `/api/public/` 
 
 For Vercel og egen Node-drift bygger `npm run build` både appen og API-et. `npm start` leverer begge på samme adresse med `HOST` og `PORT` (standard `127.0.0.1:3000`). En egen server krever `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, riktig databaseskjema, privat lager `listing-images` og `LOVABLE_API_KEY` for bildevurdering. Pek appens API-adresse på samme tjeneste. Hold serverens miljø privat.
 
+## Drift med den eksisterende Vedøy-butikken
+
+På Vercel bruker Second Try `SECOND_TRY_MANAGED_API=1`. Det lar den opprinnelige Lovable-tjenesten signere bilder, håndtere innsendinger, sende bildevurderinger og utføre kontosletting. Kun de navngitte operasjonene i `src/lib/managed-shop.server.ts` kan sendes til det faste domenet. Begge tjenester må bruke samme Supabase-prosjekt. Angi `SUPABASE_URL` og `SUPABASE_PUBLISHABLE_KEY` på serveren i tillegg til klientverdiene. Ved selvstendig drift uten den opprinnelige tjenesten skal denne innstillingen være av og servernøklene beskrevet over være på plass.
+
+Pålogging og oppretting av butikkens egne varer kontrolleres mot samme brukerregister. Opprett eller bekreft eierens identitet i prosjektets brukeroversikt. Legg kun eierens bruker-ID i `user_roles` med rollen `admin`. Kontroller **Account → Add product** med eierkontoen og at en annen konto får avslag. Ingen lokal testkonto har tilgang til den publiserte butikken.
+
 ## Android
 
 Bygg fra en kort sti på Windows, for eksempel `C:\st\expo`. Bruk JDK 17 og Android SDK. Kjør i mobilmappen med de offentlige klientinnstillingene og `EXPO_PUBLIC_LOVABLE_BUILD_KIND=store`.
